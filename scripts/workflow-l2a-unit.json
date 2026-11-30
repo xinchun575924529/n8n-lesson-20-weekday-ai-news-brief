@@ -1,0 +1,1517 @@
+{
+ "id": "L2Test205580001",
+ "name": "L2Test205580001",
+ "nodes": [
+  {
+   "id": "t1",
+   "name": "When Executed by Another Workflow",
+   "type": "n8n-nodes-base.executeWorkflowTrigger",
+   "position": [
+    -1600,
+    800
+   ],
+   "parameters": {},
+   "typeVersion": 1,
+   "settings": {}
+  },
+  {
+   "id": "cfg",
+   "name": "CFG20558",
+   "type": "n8n-nodes-base.set",
+   "position": [
+    -1400,
+    800
+   ],
+   "parameters": {
+    "mode": "manual",
+    "options": {},
+    "assignments": {
+     "assignments": [
+      {
+       "id": "c1",
+       "name": "materialityThreshold",
+       "type": "number",
+       "value": 1.3
+      }
+     ]
+    }
+   },
+   "typeVersion": 3.5
+  },
+  {
+   "id": "f00",
+   "name": "Feed urlkey-query-hash",
+   "type": "n8n-nodes-base.code",
+   "position": [
+    -1200,
+    0
+   ],
+   "parameters": {
+    "jsCode": "return [{ json: {\"topic\": \"AI model releases\", \"article\": {\"title\": \"Lab X releases model\", \"description\": \"d\", \"url\": \"https://news.x/a/b?utm=1#frag\", \"page_age\": \"2026-10-30\"}} }];",
+    "mode": "runOnceForAllItems"
+   },
+   "typeVersion": 2
+  },
+  {
+   "id": "u00",
+   "name": "Unit urlkey-query-hash",
+   "type": "n8n-nodes-base.set",
+   "position": [
+    -950,
+    0
+   ],
+   "parameters": {
+    "mode": "manual",
+    "options": {},
+    "assignments": {
+     "assignments": [
+      {
+       "id": "a1",
+       "name": "topic",
+       "type": "string",
+       "value": "={{ $json.topic }}"
+      },
+      {
+       "id": "a2",
+       "name": "title",
+       "type": "string",
+       "value": "={{ $json.article.title }}"
+      },
+      {
+       "id": "a3",
+       "name": "description",
+       "type": "string",
+       "value": "={{ $json.article.description ?? '' }}"
+      },
+      {
+       "id": "a4",
+       "name": "url",
+       "type": "string",
+       "value": "={{ $json.article.url }}"
+      },
+      {
+       "id": "a5",
+       "name": "urlKey",
+       "type": "string",
+       "value": "={{ $json.article.url.split('?')[0].split('#')[0] }}"
+      },
+      {
+       "id": "a6",
+       "name": "publishedAt",
+       "type": "string",
+       "value": "={{ $json.article.page_age ?? '' }}"
+      }
+     ]
+    }
+   },
+   "typeVersion": 3.5
+  },
+  {
+   "id": "a00",
+   "name": "Assert urlkey-query-hash",
+   "type": "n8n-nodes-base.code",
+   "position": [
+    -700,
+    0
+   ],
+   "parameters": {
+    "jsCode": "const r = $input.first().json; const checks = [];\nchecks.push({ name: \"urlKey strips query+hash\", pass: !!(r.urlKey === 'https://news.x/a/b'), got: String(r.urlKey) });\nchecks.push({ name: \"url kept intact\", pass: !!(r.url === 'https://news.x/a/b?utm=1#frag'), got: String(r.url) });\nchecks.push({ name: \"topic passthrough\", pass: !!(r.topic === 'AI model releases') });\nconst passed = checks.filter(c => c.pass).length;\nreturn [{ json: { suite: \"urlkey-query-hash\", passed, total: checks.length, checks } }];",
+    "mode": "runOnceForAllItems"
+   },
+   "typeVersion": 2
+  },
+  {
+   "id": "f01",
+   "name": "Feed urlkey-plain",
+   "type": "n8n-nodes-base.code",
+   "position": [
+    -1200,
+    170
+   ],
+   "parameters": {
+    "jsCode": "return [{ json: {\"topic\": \"t\", \"article\": {\"title\": \"x\", \"description\": \"d\", \"url\": \"https://news.x/plain\", \"page_age\": \"2026-10-31\"}} }];",
+    "mode": "runOnceForAllItems"
+   },
+   "typeVersion": 2
+  },
+  {
+   "id": "u01",
+   "name": "Unit urlkey-plain",
+   "type": "n8n-nodes-base.set",
+   "position": [
+    -950,
+    170
+   ],
+   "parameters": {
+    "mode": "manual",
+    "options": {},
+    "assignments": {
+     "assignments": [
+      {
+       "id": "a1",
+       "name": "topic",
+       "type": "string",
+       "value": "={{ $json.topic }}"
+      },
+      {
+       "id": "a2",
+       "name": "title",
+       "type": "string",
+       "value": "={{ $json.article.title }}"
+      },
+      {
+       "id": "a3",
+       "name": "description",
+       "type": "string",
+       "value": "={{ $json.article.description ?? '' }}"
+      },
+      {
+       "id": "a4",
+       "name": "url",
+       "type": "string",
+       "value": "={{ $json.article.url }}"
+      },
+      {
+       "id": "a5",
+       "name": "urlKey",
+       "type": "string",
+       "value": "={{ $json.article.url.split('?')[0].split('#')[0] }}"
+      },
+      {
+       "id": "a6",
+       "name": "publishedAt",
+       "type": "string",
+       "value": "={{ $json.article.page_age ?? '' }}"
+      }
+     ]
+    }
+   },
+   "typeVersion": 3.5
+  },
+  {
+   "id": "a01",
+   "name": "Assert urlkey-plain",
+   "type": "n8n-nodes-base.code",
+   "position": [
+    -700,
+    170
+   ],
+   "parameters": {
+    "jsCode": "const r = $input.first().json; const checks = [];\nchecks.push({ name: \"plain url unchanged\", pass: !!(r.urlKey === 'https://news.x/plain'), got: String(r.urlKey) });\nconst passed = checks.filter(c => c.pass).length;\nreturn [{ json: { suite: \"urlkey-plain\", passed, total: checks.length, checks } }];",
+    "mode": "runOnceForAllItems"
+   },
+   "typeVersion": 2
+  },
+  {
+   "id": "f02",
+   "name": "Feed prepare-missing-desc",
+   "type": "n8n-nodes-base.code",
+   "position": [
+    -1200,
+    340
+   ],
+   "parameters": {
+    "jsCode": "return [{ json: {\"topic\": \"t\", \"article\": {\"title\": \"x\", \"url\": \"https://u/1\"}} }];",
+    "mode": "runOnceForAllItems"
+   },
+   "typeVersion": 2
+  },
+  {
+   "id": "u02",
+   "name": "Unit prepare-missing-desc",
+   "type": "n8n-nodes-base.set",
+   "position": [
+    -950,
+    340
+   ],
+   "parameters": {
+    "mode": "manual",
+    "options": {},
+    "assignments": {
+     "assignments": [
+      {
+       "id": "a1",
+       "name": "topic",
+       "type": "string",
+       "value": "={{ $json.topic }}"
+      },
+      {
+       "id": "a2",
+       "name": "title",
+       "type": "string",
+       "value": "={{ $json.article.title }}"
+      },
+      {
+       "id": "a3",
+       "name": "description",
+       "type": "string",
+       "value": "={{ $json.article.description ?? '' }}"
+      },
+      {
+       "id": "a4",
+       "name": "url",
+       "type": "string",
+       "value": "={{ $json.article.url }}"
+      },
+      {
+       "id": "a5",
+       "name": "urlKey",
+       "type": "string",
+       "value": "={{ $json.article.url.split('?')[0].split('#')[0] }}"
+      },
+      {
+       "id": "a6",
+       "name": "publishedAt",
+       "type": "string",
+       "value": "={{ $json.article.page_age ?? '' }}"
+      }
+     ]
+    }
+   },
+   "typeVersion": 3.5
+  },
+  {
+   "id": "a02",
+   "name": "Assert prepare-missing-desc",
+   "type": "n8n-nodes-base.code",
+   "position": [
+    -700,
+    340
+   ],
+   "parameters": {
+    "jsCode": "const r = $input.first().json; const checks = [];\nchecks.push({ name: \"missing description -> ''\", pass: !!(r.description === ''), got: String(JSON.stringify(r.description)) });\nchecks.push({ name: \"missing page_age -> ''\", pass: !!(r.publishedAt === ''), got: String(JSON.stringify(r.publishedAt)) });\nconst passed = checks.filter(c => c.pass).length;\nreturn [{ json: { suite: \"prepare-missing-desc\", passed, total: checks.length, checks } }];",
+    "mode": "runOnceForAllItems"
+   },
+   "typeVersion": 2
+  },
+  {
+   "id": "f03",
+   "name": "Feed filter-all-pass",
+   "type": "n8n-nodes-base.code",
+   "position": [
+    -1200,
+    510
+   ],
+   "parameters": {
+    "jsCode": "return [{ json: {\"answers\": {\"reports_new_development\": {\"noul\": 0.9}, \"about_topic\": {\"noul\": 0.85}, \"materiality\": {\"score\": 1.5}}} }];",
+    "mode": "runOnceForAllItems"
+   },
+   "typeVersion": 2
+  },
+  {
+   "id": "u03",
+   "name": "Unit filter-all-pass",
+   "type": "n8n-nodes-base.set",
+   "position": [
+    -950,
+    510
+   ],
+   "parameters": {
+    "mode": "manual",
+    "options": {},
+    "assignments": {
+     "assignments": [
+      {
+       "id": "b1",
+       "name": "pass",
+       "type": "boolean",
+       "value": "={{ ($json.answers?.reports_new_development?.noul ?? 0) >= 0.8 && ($json.answers?.about_topic?.noul ?? 0) >= 0.8 && ($json.answers?.materiality?.score ?? 0) >= $('CFG20558').first().json.materialityThreshold }}"
+      }
+     ]
+    }
+   },
+   "typeVersion": 3.5
+  },
+  {
+   "id": "a03",
+   "name": "Assert filter-all-pass",
+   "type": "n8n-nodes-base.code",
+   "position": [
+    -700,
+    510
+   ],
+   "parameters": {
+    "jsCode": "const r = $input.first().json; const checks = [];\nchecks.push({ name: \"0.9/0.85/1.5 -> pass\", pass: !!(r.pass === true), got: String(r.pass) });\nconst passed = checks.filter(c => c.pass).length;\nreturn [{ json: { suite: \"filter-all-pass\", passed, total: checks.length, checks } }];",
+    "mode": "runOnceForAllItems"
+   },
+   "typeVersion": 2
+  },
+  {
+   "id": "f04",
+   "name": "Feed filter-reports-079",
+   "type": "n8n-nodes-base.code",
+   "position": [
+    -1200,
+    680
+   ],
+   "parameters": {
+    "jsCode": "return [{ json: {\"answers\": {\"reports_new_development\": {\"noul\": 0.79}, \"about_topic\": {\"noul\": 0.9}, \"materiality\": {\"score\": 1.5}}} }];",
+    "mode": "runOnceForAllItems"
+   },
+   "typeVersion": 2
+  },
+  {
+   "id": "u04",
+   "name": "Unit filter-reports-079",
+   "type": "n8n-nodes-base.set",
+   "position": [
+    -950,
+    680
+   ],
+   "parameters": {
+    "mode": "manual",
+    "options": {},
+    "assignments": {
+     "assignments": [
+      {
+       "id": "b1",
+       "name": "pass",
+       "type": "boolean",
+       "value": "={{ ($json.answers?.reports_new_development?.noul ?? 0) >= 0.8 && ($json.answers?.about_topic?.noul ?? 0) >= 0.8 && ($json.answers?.materiality?.score ?? 0) >= $('CFG20558').first().json.materialityThreshold }}"
+      }
+     ]
+    }
+   },
+   "typeVersion": 3.5
+  },
+  {
+   "id": "a04",
+   "name": "Assert filter-reports-079",
+   "type": "n8n-nodes-base.code",
+   "position": [
+    -700,
+    680
+   ],
+   "parameters": {
+    "jsCode": "const r = $input.first().json; const checks = [];\nchecks.push({ name: \"reports 0.79 -> fail\", pass: !!(r.pass === false), got: String(r.pass) });\nconst passed = checks.filter(c => c.pass).length;\nreturn [{ json: { suite: \"filter-reports-079\", passed, total: checks.length, checks } }];",
+    "mode": "runOnceForAllItems"
+   },
+   "typeVersion": 2
+  },
+  {
+   "id": "f05",
+   "name": "Feed filter-reports-080",
+   "type": "n8n-nodes-base.code",
+   "position": [
+    -1200,
+    850
+   ],
+   "parameters": {
+    "jsCode": "return [{ json: {\"answers\": {\"reports_new_development\": {\"noul\": 0.8}, \"about_topic\": {\"noul\": 0.8}, \"materiality\": {\"score\": 1.3}}} }];",
+    "mode": "runOnceForAllItems"
+   },
+   "typeVersion": 2
+  },
+  {
+   "id": "u05",
+   "name": "Unit filter-reports-080",
+   "type": "n8n-nodes-base.set",
+   "position": [
+    -950,
+    850
+   ],
+   "parameters": {
+    "mode": "manual",
+    "options": {},
+    "assignments": {
+     "assignments": [
+      {
+       "id": "b1",
+       "name": "pass",
+       "type": "boolean",
+       "value": "={{ ($json.answers?.reports_new_development?.noul ?? 0) >= 0.8 && ($json.answers?.about_topic?.noul ?? 0) >= 0.8 && ($json.answers?.materiality?.score ?? 0) >= $('CFG20558').first().json.materialityThreshold }}"
+      }
+     ]
+    }
+   },
+   "typeVersion": 3.5
+  },
+  {
+   "id": "a05",
+   "name": "Assert filter-reports-080",
+   "type": "n8n-nodes-base.code",
+   "position": [
+    -700,
+    850
+   ],
+   "parameters": {
+    "jsCode": "const r = $input.first().json; const checks = [];\nchecks.push({ name: \"all exactly at threshold -> pass (gte)\", pass: !!(r.pass === true), got: String(r.pass) });\nconst passed = checks.filter(c => c.pass).length;\nreturn [{ json: { suite: \"filter-reports-080\", passed, total: checks.length, checks } }];",
+    "mode": "runOnceForAllItems"
+   },
+   "typeVersion": 2
+  },
+  {
+   "id": "f06",
+   "name": "Feed filter-about-079",
+   "type": "n8n-nodes-base.code",
+   "position": [
+    -1200,
+    1020
+   ],
+   "parameters": {
+    "jsCode": "return [{ json: {\"answers\": {\"reports_new_development\": {\"noul\": 0.9}, \"about_topic\": {\"noul\": 0.79}, \"materiality\": {\"score\": 2}}} }];",
+    "mode": "runOnceForAllItems"
+   },
+   "typeVersion": 2
+  },
+  {
+   "id": "u06",
+   "name": "Unit filter-about-079",
+   "type": "n8n-nodes-base.set",
+   "position": [
+    -950,
+    1020
+   ],
+   "parameters": {
+    "mode": "manual",
+    "options": {},
+    "assignments": {
+     "assignments": [
+      {
+       "id": "b1",
+       "name": "pass",
+       "type": "boolean",
+       "value": "={{ ($json.answers?.reports_new_development?.noul ?? 0) >= 0.8 && ($json.answers?.about_topic?.noul ?? 0) >= 0.8 && ($json.answers?.materiality?.score ?? 0) >= $('CFG20558').first().json.materialityThreshold }}"
+      }
+     ]
+    }
+   },
+   "typeVersion": 3.5
+  },
+  {
+   "id": "a06",
+   "name": "Assert filter-about-079",
+   "type": "n8n-nodes-base.code",
+   "position": [
+    -700,
+    1020
+   ],
+   "parameters": {
+    "jsCode": "const r = $input.first().json; const checks = [];\nchecks.push({ name: \"about_topic 0.79 -> fail\", pass: !!(r.pass === false), got: String(r.pass) });\nconst passed = checks.filter(c => c.pass).length;\nreturn [{ json: { suite: \"filter-about-079\", passed, total: checks.length, checks } }];",
+    "mode": "runOnceForAllItems"
+   },
+   "typeVersion": 2
+  },
+  {
+   "id": "f07",
+   "name": "Feed filter-mat-129",
+   "type": "n8n-nodes-base.code",
+   "position": [
+    -1200,
+    1190
+   ],
+   "parameters": {
+    "jsCode": "return [{ json: {\"answers\": {\"reports_new_development\": {\"noul\": 1}, \"about_topic\": {\"noul\": 1}, \"materiality\": {\"score\": 1.29}}} }];",
+    "mode": "runOnceForAllItems"
+   },
+   "typeVersion": 2
+  },
+  {
+   "id": "u07",
+   "name": "Unit filter-mat-129",
+   "type": "n8n-nodes-base.set",
+   "position": [
+    -950,
+    1190
+   ],
+   "parameters": {
+    "mode": "manual",
+    "options": {},
+    "assignments": {
+     "assignments": [
+      {
+       "id": "b1",
+       "name": "pass",
+       "type": "boolean",
+       "value": "={{ ($json.answers?.reports_new_development?.noul ?? 0) >= 0.8 && ($json.answers?.about_topic?.noul ?? 0) >= 0.8 && ($json.answers?.materiality?.score ?? 0) >= $('CFG20558').first().json.materialityThreshold }}"
+      }
+     ]
+    }
+   },
+   "typeVersion": 3.5
+  },
+  {
+   "id": "a07",
+   "name": "Assert filter-mat-129",
+   "type": "n8n-nodes-base.code",
+   "position": [
+    -700,
+    1190
+   ],
+   "parameters": {
+    "jsCode": "const r = $input.first().json; const checks = [];\nchecks.push({ name: \"materiality 1.29 < 1.3 -> fail\", pass: !!(r.pass === false), got: String(r.pass) });\nconst passed = checks.filter(c => c.pass).length;\nreturn [{ json: { suite: \"filter-mat-129\", passed, total: checks.length, checks } }];",
+    "mode": "runOnceForAllItems"
+   },
+   "typeVersion": 2
+  },
+  {
+   "id": "f08",
+   "name": "Feed filter-mat-130",
+   "type": "n8n-nodes-base.code",
+   "position": [
+    -1200,
+    1360
+   ],
+   "parameters": {
+    "jsCode": "return [{ json: {\"answers\": {\"reports_new_development\": {\"noul\": 1}, \"about_topic\": {\"noul\": 1}, \"materiality\": {\"score\": 1.3}}} }];",
+    "mode": "runOnceForAllItems"
+   },
+   "typeVersion": 2
+  },
+  {
+   "id": "u08",
+   "name": "Unit filter-mat-130",
+   "type": "n8n-nodes-base.set",
+   "position": [
+    -950,
+    1360
+   ],
+   "parameters": {
+    "mode": "manual",
+    "options": {},
+    "assignments": {
+     "assignments": [
+      {
+       "id": "b1",
+       "name": "pass",
+       "type": "boolean",
+       "value": "={{ ($json.answers?.reports_new_development?.noul ?? 0) >= 0.8 && ($json.answers?.about_topic?.noul ?? 0) >= 0.8 && ($json.answers?.materiality?.score ?? 0) >= $('CFG20558').first().json.materialityThreshold }}"
+      }
+     ]
+    }
+   },
+   "typeVersion": 3.5
+  },
+  {
+   "id": "a08",
+   "name": "Assert filter-mat-130",
+   "type": "n8n-nodes-base.code",
+   "position": [
+    -700,
+    1360
+   ],
+   "parameters": {
+    "jsCode": "const r = $input.first().json; const checks = [];\nchecks.push({ name: \"materiality 1.3 == threshold -> pass\", pass: !!(r.pass === true), got: String(r.pass) });\nconst passed = checks.filter(c => c.pass).length;\nreturn [{ json: { suite: \"filter-mat-130\", passed, total: checks.length, checks } }];",
+    "mode": "runOnceForAllItems"
+   },
+   "typeVersion": 2
+  },
+  {
+   "id": "f09",
+   "name": "Feed filter-answers-missing",
+   "type": "n8n-nodes-base.code",
+   "position": [
+    -1200,
+    1530
+   ],
+   "parameters": {
+    "jsCode": "return [{ json: {\"topic\": \"no answers at all\"} }];",
+    "mode": "runOnceForAllItems"
+   },
+   "typeVersion": 2
+  },
+  {
+   "id": "u09",
+   "name": "Unit filter-answers-missing",
+   "type": "n8n-nodes-base.set",
+   "position": [
+    -950,
+    1530
+   ],
+   "parameters": {
+    "mode": "manual",
+    "options": {},
+    "assignments": {
+     "assignments": [
+      {
+       "id": "b1",
+       "name": "pass",
+       "type": "boolean",
+       "value": "={{ ($json.answers?.reports_new_development?.noul ?? 0) >= 0.8 && ($json.answers?.about_topic?.noul ?? 0) >= 0.8 && ($json.answers?.materiality?.score ?? 0) >= $('CFG20558').first().json.materialityThreshold }}"
+      }
+     ]
+    }
+   },
+   "typeVersion": 3.5
+  },
+  {
+   "id": "a09",
+   "name": "Assert filter-answers-missing",
+   "type": "n8n-nodes-base.code",
+   "position": [
+    -700,
+    1530
+   ],
+   "parameters": {
+    "jsCode": "const r = $input.first().json; const checks = [];\nchecks.push({ name: \"answers undefined -> ?? 0 -> fail (optional chaining works)\", pass: !!(r.pass === false), got: String(r.pass) });\nconst passed = checks.filter(c => c.pass).length;\nreturn [{ json: { suite: \"filter-answers-missing\", passed, total: checks.length, checks } }];",
+    "mode": "runOnceForAllItems"
+   },
+   "typeVersion": 2
+  },
+  {
+   "id": "f10",
+   "name": "Feed filter-score-missing",
+   "type": "n8n-nodes-base.code",
+   "position": [
+    -1200,
+    1700
+   ],
+   "parameters": {
+    "jsCode": "return [{ json: {\"answers\": {\"reports_new_development\": {\"noul\": 1}, \"about_topic\": {\"noul\": 1}, \"materiality\": {}}} }];",
+    "mode": "runOnceForAllItems"
+   },
+   "typeVersion": 2
+  },
+  {
+   "id": "u10",
+   "name": "Unit filter-score-missing",
+   "type": "n8n-nodes-base.set",
+   "position": [
+    -950,
+    1700
+   ],
+   "parameters": {
+    "mode": "manual",
+    "options": {},
+    "assignments": {
+     "assignments": [
+      {
+       "id": "b1",
+       "name": "pass",
+       "type": "boolean",
+       "value": "={{ ($json.answers?.reports_new_development?.noul ?? 0) >= 0.8 && ($json.answers?.about_topic?.noul ?? 0) >= 0.8 && ($json.answers?.materiality?.score ?? 0) >= $('CFG20558').first().json.materialityThreshold }}"
+      }
+     ]
+    }
+   },
+   "typeVersion": 3.5
+  },
+  {
+   "id": "a10",
+   "name": "Assert filter-score-missing",
+   "type": "n8n-nodes-base.code",
+   "position": [
+    -700,
+    1700
+   ],
+   "parameters": {
+    "jsCode": "const r = $input.first().json; const checks = [];\nchecks.push({ name: \"materiality.score missing -> fail\", pass: !!(r.pass === false), got: String(r.pass) });\nconst passed = checks.filter(c => c.pass).length;\nreturn [{ json: { suite: \"filter-score-missing\", passed, total: checks.length, checks } }];",
+    "mode": "runOnceForAllItems"
+   },
+   "typeVersion": 2
+  },
+  {
+   "id": "f11",
+   "name": "Feed fmt-basic",
+   "type": "n8n-nodes-base.code",
+   "position": [
+    -1200,
+    1870
+   ],
+   "parameters": {
+    "jsCode": "return [{ json: {\"output\": {\"content\": \"**Lab X releases Y** [[1,2]]\\n## Why it matters\\nTeams can build [[2]]\", \"sources\": [{\"url\": \"https://a/1\"}, {\"url\": \"https://b/2\"}]}, \"g\": {\"topic\": \"AI model releases\", \"appended_url\": [\"https://a/1\", \"https://b/2\"]}} }];",
+    "mode": "runOnceForAllItems"
+   },
+   "typeVersion": 2
+  },
+  {
+   "id": "u11",
+   "name": "Unit fmt-basic",
+   "type": "n8n-nodes-base.set",
+   "position": [
+    -950,
+    1870
+   ],
+   "parameters": {
+    "mode": "manual",
+    "options": {},
+    "assignments": {
+     "assignments": [
+      {
+       "id": "c1",
+       "name": "text",
+       "type": "string",
+       "value": "={{ (() => { const sources = $json.output?.sources ?? []; const body = ($json.output?.content ?? '').replace(/\\*\\*(.+?)\\*\\*/g, '*$1*').replace(/^#+\\s*(.+)$/gm, '*$1*').replace(/\\[\\[([\\d,\\s]+)\\]\\]/g, (m, n) => n.split(',').map(i => i.trim()).filter(i => sources[i - 1]).map(i => '<' + sources[i - 1].url + '|[' + i + ']>').join('')); const g = $json.g; const meta = g.appended_url.length + ' new ' + (g.appended_url.length === 1 ? 'article' : 'articles') + ' since yesterday'; return ['*' + g.topic + ': morning brief*', '_' + meta + '_', '', body.trim()].join('\\n'); })() }}"
+      }
+     ]
+    }
+   },
+   "typeVersion": 3.5
+  },
+  {
+   "id": "a11",
+   "name": "Assert fmt-basic",
+   "type": "n8n-nodes-base.code",
+   "position": [
+    -700,
+    1870
+   ],
+   "parameters": {
+    "jsCode": "const r = $input.first().json; const checks = [];\nchecks.push({ name: \"bold **x** -> *x*\", pass: !!(r.text.indexOf('**') === -1 && r.text.indexOf('*Lab X releases Y*') >= 0), got: String(r.text) });\nchecks.push({ name: \"heading ## -> *...*\", pass: !!(r.text.indexOf('##') === -1 && r.text.indexOf('*Why it matters*') >= 0) });\nchecks.push({ name: \"citation [[1,2]] -> two links\", pass: !!(r.text.indexOf('<https://a/1|[1]>') >= 0 && r.text.indexOf('<https://b/2|[2]>') >= 0), got: String(r.text) });\nchecks.push({ name: \"no [[ ]] left\", pass: !!(!/\\[\\[/.test(r.text)) });\nchecks.push({ name: \"meta plural '2 new articles'\", pass: !!(r.text.indexOf('_2 new articles since yesterday_') >= 0) });\nchecks.push({ name: \"header line\", pass: !!(r.text.split('\\n')[0] === '*AI model releases: morning brief*'), got: String(r.text.split('\\n')[0]) });\nconst passed = checks.filter(c => c.pass).length;\nreturn [{ json: { suite: \"fmt-basic\", passed, total: checks.length, checks } }];",
+    "mode": "runOnceForAllItems"
+   },
+   "typeVersion": 2
+  },
+  {
+   "id": "f12",
+   "name": "Feed fmt-singular",
+   "type": "n8n-nodes-base.code",
+   "position": [
+    -1200,
+    2040
+   ],
+   "parameters": {
+    "jsCode": "return [{ json: {\"output\": {\"content\": \"One thing happened [[1]]\", \"sources\": [{\"url\": \"https://a/1\"}]}, \"g\": {\"topic\": \"AI regulation\", \"appended_url\": [\"https://a/1\"]}} }];",
+    "mode": "runOnceForAllItems"
+   },
+   "typeVersion": 2
+  },
+  {
+   "id": "u12",
+   "name": "Unit fmt-singular",
+   "type": "n8n-nodes-base.set",
+   "position": [
+    -950,
+    2040
+   ],
+   "parameters": {
+    "mode": "manual",
+    "options": {},
+    "assignments": {
+     "assignments": [
+      {
+       "id": "c1",
+       "name": "text",
+       "type": "string",
+       "value": "={{ (() => { const sources = $json.output?.sources ?? []; const body = ($json.output?.content ?? '').replace(/\\*\\*(.+?)\\*\\*/g, '*$1*').replace(/^#+\\s*(.+)$/gm, '*$1*').replace(/\\[\\[([\\d,\\s]+)\\]\\]/g, (m, n) => n.split(',').map(i => i.trim()).filter(i => sources[i - 1]).map(i => '<' + sources[i - 1].url + '|[' + i + ']>').join('')); const g = $json.g; const meta = g.appended_url.length + ' new ' + (g.appended_url.length === 1 ? 'article' : 'articles') + ' since yesterday'; return ['*' + g.topic + ': morning brief*', '_' + meta + '_', '', body.trim()].join('\\n'); })() }}"
+      }
+     ]
+    }
+   },
+   "typeVersion": 3.5
+  },
+  {
+   "id": "a12",
+   "name": "Assert fmt-singular",
+   "type": "n8n-nodes-base.code",
+   "position": [
+    -700,
+    2040
+   ],
+   "parameters": {
+    "jsCode": "const r = $input.first().json; const checks = [];\nchecks.push({ name: \"meta singular '1 new article'\", pass: !!(r.text.indexOf('_1 new article since yesterday_') >= 0), got: String(r.text) });\nconst passed = checks.filter(c => c.pass).length;\nreturn [{ json: { suite: \"fmt-singular\", passed, total: checks.length, checks } }];",
+    "mode": "runOnceForAllItems"
+   },
+   "typeVersion": 2
+  },
+  {
+   "id": "f13",
+   "name": "Feed fmt-cite-oob",
+   "type": "n8n-nodes-base.code",
+   "position": [
+    -1200,
+    2210
+   ],
+   "parameters": {
+    "jsCode": "return [{ json: {\"output\": {\"content\": \"News [[9]] happened\", \"sources\": [{\"url\": \"https://a/1\"}]}, \"g\": {\"topic\": \"t\", \"appended_url\": [\"https://a/1\"]}} }];",
+    "mode": "runOnceForAllItems"
+   },
+   "typeVersion": 2
+  },
+  {
+   "id": "u13",
+   "name": "Unit fmt-cite-oob",
+   "type": "n8n-nodes-base.set",
+   "position": [
+    -950,
+    2210
+   ],
+   "parameters": {
+    "mode": "manual",
+    "options": {},
+    "assignments": {
+     "assignments": [
+      {
+       "id": "c1",
+       "name": "text",
+       "type": "string",
+       "value": "={{ (() => { const sources = $json.output?.sources ?? []; const body = ($json.output?.content ?? '').replace(/\\*\\*(.+?)\\*\\*/g, '*$1*').replace(/^#+\\s*(.+)$/gm, '*$1*').replace(/\\[\\[([\\d,\\s]+)\\]\\]/g, (m, n) => n.split(',').map(i => i.trim()).filter(i => sources[i - 1]).map(i => '<' + sources[i - 1].url + '|[' + i + ']>').join('')); const g = $json.g; const meta = g.appended_url.length + ' new ' + (g.appended_url.length === 1 ? 'article' : 'articles') + ' since yesterday'; return ['*' + g.topic + ': morning brief*', '_' + meta + '_', '', body.trim()].join('\\n'); })() }}"
+      }
+     ]
+    }
+   },
+   "typeVersion": 3.5
+  },
+  {
+   "id": "a13",
+   "name": "Assert fmt-cite-oob",
+   "type": "n8n-nodes-base.code",
+   "position": [
+    -700,
+    2210
+   ],
+   "parameters": {
+    "jsCode": "const r = $input.first().json; const checks = [];\nchecks.push({ name: \"out-of-range citation dropped\", pass: !!(r.text.indexOf('[[9]]') === -1 && r.text.indexOf('[9]') === -1), got: String(r.text) });\nconst passed = checks.filter(c => c.pass).length;\nreturn [{ json: { suite: \"fmt-cite-oob\", passed, total: checks.length, checks } }];",
+    "mode": "runOnceForAllItems"
+   },
+   "typeVersion": 2
+  },
+  {
+   "id": "f14",
+   "name": "Feed fmt-no-sources",
+   "type": "n8n-nodes-base.code",
+   "position": [
+    -1200,
+    2380
+   ],
+   "parameters": {
+    "jsCode": "return [{ json: {\"output\": {\"content\": \"Brief with no sources [[1]]\"}, \"g\": {\"topic\": \"t\", \"appended_url\": [\"https://a/1\"]}} }];",
+    "mode": "runOnceForAllItems"
+   },
+   "typeVersion": 2
+  },
+  {
+   "id": "u14",
+   "name": "Unit fmt-no-sources",
+   "type": "n8n-nodes-base.set",
+   "position": [
+    -950,
+    2380
+   ],
+   "parameters": {
+    "mode": "manual",
+    "options": {},
+    "assignments": {
+     "assignments": [
+      {
+       "id": "c1",
+       "name": "text",
+       "type": "string",
+       "value": "={{ (() => { const sources = $json.output?.sources ?? []; const body = ($json.output?.content ?? '').replace(/\\*\\*(.+?)\\*\\*/g, '*$1*').replace(/^#+\\s*(.+)$/gm, '*$1*').replace(/\\[\\[([\\d,\\s]+)\\]\\]/g, (m, n) => n.split(',').map(i => i.trim()).filter(i => sources[i - 1]).map(i => '<' + sources[i - 1].url + '|[' + i + ']>').join('')); const g = $json.g; const meta = g.appended_url.length + ' new ' + (g.appended_url.length === 1 ? 'article' : 'articles') + ' since yesterday'; return ['*' + g.topic + ': morning brief*', '_' + meta + '_', '', body.trim()].join('\\n'); })() }}"
+      }
+     ]
+    }
+   },
+   "typeVersion": 3.5
+  },
+  {
+   "id": "a14",
+   "name": "Assert fmt-no-sources",
+   "type": "n8n-nodes-base.code",
+   "position": [
+    -700,
+    2380
+   ],
+   "parameters": {
+    "jsCode": "const r = $input.first().json; const checks = [];\nchecks.push({ name: \"missing sources array -> citations dropped, body kept\", pass: !!(r.text.indexOf('Brief with no sources') >= 0 && !/\\[\\[/.test(r.text)), got: String(r.text) });\nconst passed = checks.filter(c => c.pass).length;\nreturn [{ json: { suite: \"fmt-no-sources\", passed, total: checks.length, checks } }];",
+    "mode": "runOnceForAllItems"
+   },
+   "typeVersion": 2
+  },
+  {
+   "id": "sum",
+   "name": "Summary",
+   "type": "n8n-nodes-base.code",
+   "position": [
+    0,
+    1500
+   ],
+   "parameters": {
+    "jsCode": "\nconst suites = $input.all().map(i => i.json);\nlet passed = 0, total = 0;\nfor (const s of suites) { passed += s.passed; total += s.total; }\nconst failed = [];\nfor (const s of suites) for (const c of (s.checks || [])) if (!c.pass) failed.push(s.suite + ': ' + c.name + ' got=' + c.got);\nreturn [{ json: { verdict: passed === total ? 'ALL_PASS' : 'FAIL', passed, total, failed, suites: suites.map(s => ({ suite: s.suite, passed: s.passed, total: s.total })) } }];\n",
+    "mode": "runOnceForAllItems"
+   },
+   "typeVersion": 2
+  }
+ ],
+ "connections": {
+  "When Executed by Another Workflow": {
+   "main": [
+    [
+     {
+      "node": "CFG20558",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "CFG20558": {
+   "main": [
+    [
+     {
+      "node": "Feed urlkey-query-hash",
+      "type": "main",
+      "index": 0
+     },
+     {
+      "node": "Feed urlkey-plain",
+      "type": "main",
+      "index": 0
+     },
+     {
+      "node": "Feed prepare-missing-desc",
+      "type": "main",
+      "index": 0
+     },
+     {
+      "node": "Feed filter-all-pass",
+      "type": "main",
+      "index": 0
+     },
+     {
+      "node": "Feed filter-reports-079",
+      "type": "main",
+      "index": 0
+     },
+     {
+      "node": "Feed filter-reports-080",
+      "type": "main",
+      "index": 0
+     },
+     {
+      "node": "Feed filter-about-079",
+      "type": "main",
+      "index": 0
+     },
+     {
+      "node": "Feed filter-mat-129",
+      "type": "main",
+      "index": 0
+     },
+     {
+      "node": "Feed filter-mat-130",
+      "type": "main",
+      "index": 0
+     },
+     {
+      "node": "Feed filter-answers-missing",
+      "type": "main",
+      "index": 0
+     },
+     {
+      "node": "Feed filter-score-missing",
+      "type": "main",
+      "index": 0
+     },
+     {
+      "node": "Feed fmt-basic",
+      "type": "main",
+      "index": 0
+     },
+     {
+      "node": "Feed fmt-singular",
+      "type": "main",
+      "index": 0
+     },
+     {
+      "node": "Feed fmt-cite-oob",
+      "type": "main",
+      "index": 0
+     },
+     {
+      "node": "Feed fmt-no-sources",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Feed urlkey-query-hash": {
+   "main": [
+    [
+     {
+      "node": "Unit urlkey-query-hash",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Unit urlkey-query-hash": {
+   "main": [
+    [
+     {
+      "node": "Assert urlkey-query-hash",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Feed urlkey-plain": {
+   "main": [
+    [
+     {
+      "node": "Unit urlkey-plain",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Unit urlkey-plain": {
+   "main": [
+    [
+     {
+      "node": "Assert urlkey-plain",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Feed prepare-missing-desc": {
+   "main": [
+    [
+     {
+      "node": "Unit prepare-missing-desc",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Unit prepare-missing-desc": {
+   "main": [
+    [
+     {
+      "node": "Assert prepare-missing-desc",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Feed filter-all-pass": {
+   "main": [
+    [
+     {
+      "node": "Unit filter-all-pass",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Unit filter-all-pass": {
+   "main": [
+    [
+     {
+      "node": "Assert filter-all-pass",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Feed filter-reports-079": {
+   "main": [
+    [
+     {
+      "node": "Unit filter-reports-079",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Unit filter-reports-079": {
+   "main": [
+    [
+     {
+      "node": "Assert filter-reports-079",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Feed filter-reports-080": {
+   "main": [
+    [
+     {
+      "node": "Unit filter-reports-080",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Unit filter-reports-080": {
+   "main": [
+    [
+     {
+      "node": "Assert filter-reports-080",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Feed filter-about-079": {
+   "main": [
+    [
+     {
+      "node": "Unit filter-about-079",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Unit filter-about-079": {
+   "main": [
+    [
+     {
+      "node": "Assert filter-about-079",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Feed filter-mat-129": {
+   "main": [
+    [
+     {
+      "node": "Unit filter-mat-129",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Unit filter-mat-129": {
+   "main": [
+    [
+     {
+      "node": "Assert filter-mat-129",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Feed filter-mat-130": {
+   "main": [
+    [
+     {
+      "node": "Unit filter-mat-130",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Unit filter-mat-130": {
+   "main": [
+    [
+     {
+      "node": "Assert filter-mat-130",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Feed filter-answers-missing": {
+   "main": [
+    [
+     {
+      "node": "Unit filter-answers-missing",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Unit filter-answers-missing": {
+   "main": [
+    [
+     {
+      "node": "Assert filter-answers-missing",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Feed filter-score-missing": {
+   "main": [
+    [
+     {
+      "node": "Unit filter-score-missing",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Unit filter-score-missing": {
+   "main": [
+    [
+     {
+      "node": "Assert filter-score-missing",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Feed fmt-basic": {
+   "main": [
+    [
+     {
+      "node": "Unit fmt-basic",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Unit fmt-basic": {
+   "main": [
+    [
+     {
+      "node": "Assert fmt-basic",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Feed fmt-singular": {
+   "main": [
+    [
+     {
+      "node": "Unit fmt-singular",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Unit fmt-singular": {
+   "main": [
+    [
+     {
+      "node": "Assert fmt-singular",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Feed fmt-cite-oob": {
+   "main": [
+    [
+     {
+      "node": "Unit fmt-cite-oob",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Unit fmt-cite-oob": {
+   "main": [
+    [
+     {
+      "node": "Assert fmt-cite-oob",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Feed fmt-no-sources": {
+   "main": [
+    [
+     {
+      "node": "Unit fmt-no-sources",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Unit fmt-no-sources": {
+   "main": [
+    [
+     {
+      "node": "Assert fmt-no-sources",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Assert urlkey-query-hash": {
+   "main": [
+    [
+     {
+      "node": "Summary",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Assert urlkey-plain": {
+   "main": [
+    [
+     {
+      "node": "Summary",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Assert prepare-missing-desc": {
+   "main": [
+    [
+     {
+      "node": "Summary",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Assert filter-all-pass": {
+   "main": [
+    [
+     {
+      "node": "Summary",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Assert filter-reports-079": {
+   "main": [
+    [
+     {
+      "node": "Summary",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Assert filter-reports-080": {
+   "main": [
+    [
+     {
+      "node": "Summary",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Assert filter-about-079": {
+   "main": [
+    [
+     {
+      "node": "Summary",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Assert filter-mat-129": {
+   "main": [
+    [
+     {
+      "node": "Summary",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Assert filter-mat-130": {
+   "main": [
+    [
+     {
+      "node": "Summary",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Assert filter-answers-missing": {
+   "main": [
+    [
+     {
+      "node": "Summary",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Assert filter-score-missing": {
+   "main": [
+    [
+     {
+      "node": "Summary",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Assert fmt-basic": {
+   "main": [
+    [
+     {
+      "node": "Summary",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Assert fmt-singular": {
+   "main": [
+    [
+     {
+      "node": "Summary",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Assert fmt-cite-oob": {
+   "main": [
+    [
+     {
+      "node": "Summary",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Assert fmt-no-sources": {
+   "main": [
+    [
+     {
+      "node": "Summary",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  }
+ },
+ "settings": {},
+ "pinData": {}
+}
