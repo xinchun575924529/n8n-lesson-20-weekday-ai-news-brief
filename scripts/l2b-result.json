@@ -1,0 +1,62 @@
+{
+  "verdict": "ALL_PASS",
+  "S1": {
+    "verdict": "ALL_PASS",
+    "passed": 10,
+    "total": 10,
+    "checks": [
+      {
+        "name": "exactly 2 briefs (one per topic with material news)",
+        "pass": true,
+        "got": "2"
+      },
+      {
+        "name": "topic A brief header",
+        "pass": true,
+        "got": "*AI model releases: morning brief* | *AI regulation: morning brief*"
+      },
+      {
+        "name": "topic B brief header",
+        "pass": true
+      },
+      {
+        "name": "topic A meta 3 new articles (a1+a4+a5 within-run dup survives)",
+        "pass": true,
+        "got": "_3 new articles since yesterday_"
+      },
+      {
+        "name": "topic B meta 2 new articles (b1+b3; b5 filtered as off-topic by Jev mock)",
+        "pass": true,
+        "got": "_2 new articles since yesterday_"
+      },
+      {
+        "name": "A cites a1+a4 as links",
+        "pass": true,
+        "got": "*AI model releases: morning brief*\n_3 new articles since yesterday_\n\n*Lab X releases frontier model Orion* <https://news/a1|[1]>\n*Lab X releases frontier model Orion (mirror)* <https://news/a1|[2]>\n*Framework Y 2.0 adds multi-agent orchestration* <https://news/a4|[3]>"
+      },
+      {
+        "name": "B cites b1+b3 as links",
+        "pass": true,
+        "got": "*AI regulation: morning brief*\n_2 new articles since yesterday_\n\n*Governor signs AI hiring bill into law* <https://news/b1|[1]>\n*AI disclosure law takes effect January 1* <https://news/b3|[2]>"
+      },
+      {
+        "name": "no [[ ]] citation residue",
+        "pass": true
+      },
+      {
+        "name": "no ** residue",
+        "pass": true
+      },
+      {
+        "name": "filtered-out urls absent (a2 tracker/a3 offtopic/b2 listicle/b4 lowmat)",
+        "pass": true,
+        "got": "*AI model releases: morning brief*\n_3 new articles since yesterday_\n\n*Lab X releases frontier model Orion* <https://news/a1|[1]>\n*Lab X releases frontier model Orion (mirror)* <https://news/a1|[2]>\n*Framework Y 2.0 adds multi-agent orchestration* <https://news/a4|[3]> || *AI regulation: morning brief*\n_2 new articles since yesterday_\n\n*Governor signs AI hiring bill into law* <https://news/b1|[1]>\n*AI disclosure law takes effect January 1* <https://news/b3|[2]>"
+      }
+    ],
+    "texts": [
+      "*AI model releases: morning brief*\n_3 new articles since yesterday_\n\n*Lab X releases frontier model Orion* <https://news/a1|[1]>\n*Lab X releases frontier model Orion (mirror)* <https://news/a1|[2]>\n*Framework Y 2.0 adds multi-agent orchestration* <https://news/a4|[3]>",
+      "*AI regulation: morning brief*\n_2 new articles since yesterday_\n\n*Governor signs AI hiring bill into law* <https://news/b1|[1]>\n*AI disclosure law takes effect January 1* <https://news/b3|[2]>"
+    ]
+  },
+  "S2_dedupe_pass": true
+}
