@@ -1,0 +1,83 @@
+{
+  "verdict": "ALL_PASS",
+  "passed": 23,
+  "total": 23,
+  "failed": [],
+  "suites": [
+    {
+      "suite": "urlkey-query-hash",
+      "passed": 3,
+      "total": 3
+    },
+    {
+      "suite": "urlkey-plain",
+      "passed": 1,
+      "total": 1
+    },
+    {
+      "suite": "prepare-missing-desc",
+      "passed": 2,
+      "total": 2
+    },
+    {
+      "suite": "filter-all-pass",
+      "passed": 1,
+      "total": 1
+    },
+    {
+      "suite": "filter-reports-079",
+      "passed": 1,
+      "total": 1
+    },
+    {
+      "suite": "filter-reports-080",
+      "passed": 1,
+      "total": 1
+    },
+    {
+      "suite": "filter-about-079",
+      "passed": 1,
+      "total": 1
+    },
+    {
+      "suite": "filter-mat-129",
+      "passed": 1,
+      "total": 1
+    },
+    {
+      "suite": "filter-mat-130",
+      "passed": 1,
+      "total": 1
+    },
+    {
+      "suite": "filter-answers-missing",
+      "passed": 1,
+      "total": 1
+    },
+    {
+      "suite": "filter-score-missing",
+      "passed": 1,
+      "total": 1
+    },
+    {
+      "suite": "fmt-basic",
+      "passed": 6,
+      "total": 6
+    },
+    {
+      "suite": "fmt-singular",
+      "passed": 1,
+      "total": 1
+    },
+    {
+      "suite": "fmt-cite-oob",
+      "passed": 1,
+      "total": 1
+    },
+    {
+      "suite": "fmt-no-sources",
+      "passed": 1,
+      "total": 1
+    }
+  ]
+}
