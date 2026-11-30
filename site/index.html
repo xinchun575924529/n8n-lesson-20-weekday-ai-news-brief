@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>n8n 实战课 20：工作日 AI 新闻晨报自动推送（0 元免费链实测）</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: "Microsoft YaHei", "PingFang SC", sans-serif; background: #0f1b2d; color: #e8eef7; line-height: 1.7; }
+  .wrap { max-width: 880px; margin: 0 auto; padding: 48px 24px 80px; }
+  .badge { display: inline-block; background: #15803d; color: #fff; font-size: 13px; padding: 4px 14px; border-radius: 999px; letter-spacing: 1px; }
+  h1 { font-size: 34px; margin: 18px 0 10px; line-height: 1.35; }
+  .sub { color: #93a7c4; font-size: 16px; margin-bottom: 32px; }
+  .card { background: #16263f; border: 1px solid #24405f; border-radius: 14px; padding: 24px 28px; margin-bottom: 22px; }
+  .card h2 { font-size: 20px; color: #4ade80; margin-bottom: 12px; }
+  .card ul { padding-left: 22px; }
+  .card li { margin: 6px 0; }
+  .flow { background: #0b1524; border-radius: 10px; padding: 18px 20px; font-family: Consolas, monospace; font-size: 13.5px; color: #9fe6a0; white-space: pre-wrap; }
+  .pill { display: inline-block; background: #0b1524; border: 1px solid #2c4a70; border-radius: 8px; padding: 2px 10px; font-size: 13px; color: #ffd479; margin: 2px 4px 2px 0; }
+  .kpis { display: flex; gap: 14px; flex-wrap: wrap; margin-bottom: 22px; }
+  .kpi { flex: 1; min-width: 140px; background: #16263f; border: 1px solid #24405f; border-radius: 12px; padding: 16px; text-align: center; }
+  .kpi b { display: block; font-size: 26px; color: #4ade80; }
+  .kpi span { font-size: 13px; color: #93a7c4; }
+  a.btn { display: inline-block; background: #15803d; color: #fff; text-decoration: none; padding: 12px 26px; border-radius: 10px; font-size: 16px; margin-top: 8px; }
+  a.btn:hover { background: #16a34a; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th, td { border: 1px solid #24405f; padding: 8px 10px; text-align: left; }
+  th { background: #0b1524; color: #4ade80; }
+  .foot { color: #5c7292; font-size: 13px; margin-top: 36px; text-align: center; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <span class="badge">n8n 实战课 20</span>
+  <h1>工作日 AI 新闻晨报<br>0 元免费链自动推送</h1>
+  <p class="sub">官方模板 #20558 · 三关验证全绿 · HN Algolia + DeepSeek + 飞书实测真跑 · 8 个实锤坑</p>
+
+  <div class="kpis">
+    <div class="kpi"><b>16</b><span>免费链节点</span></div>
+    <div class="kpi"><b>23/23</b><span>A 关断言全过</span></div>
+    <div class="kpi"><b>8</b><span>实锤坑全录</span></div>
+    <div class="kpi"><b>&lt;¥0.01</b><span>单次晨报成本</span></div>
+  </div>
+
+  <div class="card">
+    <h2>这是什么</h2>
+    <p>每个工作日早 8 点，按配置主题自动完成：搜新闻 → URL 去重 → AI 三问打分 → 阈值过滤 → 按主题聚合 → AI 写晨报 → 推送飞书群。一条「能 0 元跑起来」的定时情报流水线。</p>
+  </div>
+
+  <div class="card">
+    <h2>流水线长这样</h2>
+    <div class="flow">scheduleTrigger(工作日8点)
+  → Config(主题/阈值) → splitOut(每主题一条)
+  → HN Algolia 免费搜(免key) → 每主题取前6篇
+  → Prepare article(urlKey剥离) → removeDuplicates(跨执行记忆)
+  → DeepSeek 三问打分(新进展/切题/重要度)
+  → Filter(0.8/0.8/1.3) → summarize(按主题聚合)
+  → DeepSeek 写带引用晨报 → Format(IIFE 拼接版)
+  → 飞书群推送</div>
+  </div>
+
+  <div class="card">
+    <h2>免费替身链（全部实测）</h2>
+    <table>
+      <tr><th>模板节点</th><th>付费原版</th><th>免费替身</th></tr>
+      <tr><td>You.com search</td><td>付费 API</td><td>HackerNews Algolia（免 key）</td></tr>
+      <tr><td>Jev 三问评估</td><td>~$0.00004/篇</td><td>DeepSeek 一次调用出三问 JSON</td></tr>
+      <tr><td>You.com research</td><td>付费 API</td><td>DeepSeek 写晨报</td></tr>
+      <tr><td>Slack 推送</td><td>需建 app</td><td>飞书群 tenant token 直发</td></tr>
+    </table>
+  </div>
+
+  <div class="card">
+    <h2>8 个实锤坑（其他课不会告诉你）</h2>
+    <ul>
+      <li>模板原样导入 n8n 2.33.3 会在 Format 节点直接崩（<code>${}</code> 表达式兼容坑）——修复版已固化</li>
+      <li>removeDuplicates 只管跨执行去重，同执行内镜像 URL 照样放行</li>
+      <li>去重历史不随导入清空，复跑前必须先跑 clear 版</li>
+      <li>HTTP includeInputData 不可靠，topic 会丢成 null</li>
+      <li>jsonBody 嵌套 <code>{{ }}</code> 静默失败，评分全落兜底 0 还「假成功」</li>
+      <li>DeepSeek 402 余额不足走 onError 静默过——判失败先查余额</li>
+      <li>Google News 本机被墙、Bing 返反爬页——HN Algolia 是唯一通畅免费源</li>
+      <li>Code 节点反引号模板字面量被 n8n 当表达式——一律改拼接</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h2>验证结论</h2>
+    <p><span class="pill">A 单元级 23/23</span><span class="pill">B mock 全链 10/10 + 去重通过</span><span class="pill">C 免费真跑全绿</span></p>
+    <p style="margin-top:10px">C 关真跑记录：HN 搜 12 篇 → DeepSeek 判分 → 1 篇 Mistral 4 发布过阈值 → 真写晨报 → 飞书群推送 code 0。测试脚本随包附赠可复跑。</p>
+  </div>
+
+  <div class="card">
+    <h2>课程包清单</h2>
+    <ul>
+      <li>workflow-l2c-free.json 主交付 + clear/单元/mock 共 5 个工作流</li>
+      <li>文档 5 篇：总览 / 架构拆解 / 8 坑教案 / 验证报告 / 免费替身手把手</li>
+      <li>练习 5 题（跑通 → 去重实验 → 阈值调参 → 加源 → 排雷问答）</li>
+      <li>L2 三关测试生成器与运行器（Python，可复跑）</li>
+    </ul>
+    <a class="btn" href="https://github.com/xinchun575924529/n8n-lesson-20-weekday-ai-news-brief">GitHub 仓库</a>
+  </div>
+
+  <p class="foot">n8n 实战课 · 工厂流水线出品 · 模板 #20558</p>
+</div>
+</body>
+</html>
